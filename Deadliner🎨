@@ -1,0 +1,94 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeadLiner</title>
+<style>
+  body { font-family: sans-serif; text-align: center; background: #fff4f2; }
+  h1 { color: #ff6f61; }
+  input, select, button { margin: 5px; padding: 10px; font-size: 16px; }
+  .task-list { margin-top: 20px; }
+  .task { padding: 10px; border-radius: 5px; margin: 5px auto; max-width: 300px; color: #fff; }
+  .อาจารย์เจด { background: #ff6f61; }
+  .อาจารย์เล็ก { background: #6fa1ff; }
+  .อาจารย์เสก { background: #6fff8f; }
+  .อาจารย์ทาม { background: #ffda6f; color: #000; }
+</style>
+</head>
+<body>
+
+<h1>🎨 DeadLiner</h1>
+
+<select id="teacherSelect">
+  <option value="">-- เลือกอาจารย์ --</option>
+  <option value="อาจารย์เจด">อาจารย์เจด</option>
+  <option value="อาจารย์เล็ก">อาจารย์เล็ก</option>
+  <option value="อาจารย์เสก">อาจารย์เสก</option>
+  <option value="อาจารย์ทาม">อาจารย์ทาม</option>
+</select>
+
+<input type="text" id="taskName" placeholder="ชื่องาน">
+<input type="date" id="deadline">
+<button onclick="addTask()">เพิ่มงาน</button>
+
+<div class="task-list" id="taskList"></div>
+
+<audio id="alertSound" src="alert.mp3" preload="auto"></audio>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks') || "[]");
+
+function addTask() {
+  const name = document.getElementById("taskName").value;
+  const date = document.getElementById("deadline").value;
+  const teacher = document.getElementById("teacherSelect").value;
+
+  if (!name || !date || !teacher) return alert("กรอกชื่องาน, วันกำหนดส่ง และเลือกอาจารย์ให้ครบ");
+
+  tasks.push({ name, date, teacher });
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+  displayTasks();
+}
+
+function displayTasks() {
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  const today = new Date().toISOString().split("T")[0];
+
+  const grouped = {};
+  tasks.forEach(t => {
+    if (!grouped[t.teacher]) grouped[t.teacher] = [];
+    grouped[t.teacher].push(t);
+  });
+
+  for (let teacher in grouped) {
+    const header = document.createElement("h2");
+    header.innerText = `อาจารย์: ${teacher}`;
+    list.appendChild(header);
+
+    grouped[teacher].forEach(t => {
+      const div = document.createElement("div");
+      div.className = "task " + t.teacher.replace(" ", "");
+      div.innerText = `${t.name} - ส่ง ${t.date}`;
+
+      // แจ้งเตือนถ้าวันนี้ตรงกำหนดส่ง
+      if (t.date === today) {
+        alert(`📢 วันนี้ต้องส่ง: ${t.name} (อาจารย์: ${t.teacher})`);
+        document.getElementById("alertSound").play();
+      }
+
+      list.appendChild(div);
+    });
+  }
+}
+
+// แสดงงานเมื่อโหลดหน้า
+displayTasks();
+</script>
+
+</body>
+</html>
+```
